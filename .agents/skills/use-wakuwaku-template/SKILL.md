@@ -54,7 +54,7 @@ common with the template: the first merge then needs
 | `lib/app_protobuf` | no `build.rs`, no modules | the `build.rs` listing every `.proto`, and a `pub mod` per package |
 | `modules/base` | the layers with doc-comment examples; `error.rs` is real | what every module shares; the config storage (its table, its Redis cache, the trait binding a struct to its key) |
 | `migrations/`, `proto/` | empty | the schema and the API |
-| Local services | none | PostgreSQL, Redis and Iggy (a compose file), and `DATABASE_URL`, `REDIS_URL`, `IGGY_URL` in an untracked `.env` |
+| Local services | none | PostgreSQL, Redis and Iggy (a compose file), and `DATABASE_URL`, `REDIS_URL`, `IGGY_URL` in an untracked `.env`. wakuwaku 1.0 uses the `iggy` 0.12 client, which needs Apache Iggy server 0.10: pin the image tag |
 | Checks and CI | none | workflows running the checks of `AGENTS.md` |
 | `typescript/` | `app-protobuf` only | the frontend packages |
 
@@ -93,13 +93,10 @@ A workable order:
    it, and the worker chosen at startup.
 
 When wiring Redis: `Db<RedisSource, _>` holds wakuwaku's default
-`redis::aio::MultiplexedConnection`, which does not reconnect after Redis
-restarts or drops the connection. A long-running server builds its handle
-over `redis::aio::ConnectionManager` instead (`redis` feature
-`connection-manager`): declare
-`pub type RedisDb<Cap> = Db<RedisSource<ConnectionManager>, Cap>;` once in
-`base::entities::redis`, take that alias in every service and hook, and say
-so in the `write-wakuwaku-module` skill.
+`redis::aio::ConnectionManager`, which reconnects after Redis restarts or
+drops the connection. Build it with
+`RedisSource::new(client.get_connection_manager().await?)` and keep the
+default in every service and hook.
 
 Keep one copy of each crate wakuwaku shares with the workspace: after
 changing a version of `wakuwaku`, `kanau`, `sqlx`, `redis` or `tonic`,
