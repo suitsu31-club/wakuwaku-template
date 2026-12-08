@@ -8,7 +8,7 @@
 //!
 //! ## Module layout (the convention every module follows)
 //!
-//! - [`entities`] — persistence layer. Entity marker types plus query values
+//! - [`entities`] — persistence layer. Row types (`<Table>Entity`) plus query values
 //!   (`wakuwaku::entity::{Query, Execute}`) that a capability-typed
 //!   `wakuwaku::entity::Db` handle runs as a `Processor`. Split into
 //!   [`entities::db`] (PostgreSQL rows and queries) and [`entities::redis`]
@@ -29,7 +29,8 @@
 //! `base` also owns [`error`]: the [`Error`] type services and hooks return,
 //! which replaces the `wakuwaku::Error` removed in wakuwaku 1.0.
 //!
-//! See `AGENTS.md` at the workspace root for the full authoring guide.
+//! See `AGENTS.md` at the workspace root and the `write-wakuwaku-module` skill
+//! for the full authoring guide.
 
 #![deny(clippy::unwrap_used)]
 #![deny(clippy::expect_used)]

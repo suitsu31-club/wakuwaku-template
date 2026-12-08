@@ -64,5 +64,5 @@ gRPC request ──► rpc ──► services ──► entities ──► Postg
 - Feature modules depend on `base`; `base` never depends on a feature module.
 
 See the module-level doc comments (`cargo doc --open -p base`) for copy-pasteable
-examples in each layer, and `AGENTS.md` at the workspace root for the full
-authoring guide.
+examples in each layer, and `AGENTS.md` at the workspace root with the
+`write-wakuwaku-module` skill for the full authoring guide.

@@ -10,9 +10,11 @@ humans and coding agents can add features without guessing where things go.
 
 ## Use this template
 
-Click **“Use this template”** at the top-right of the GitHub repository page to
-create your own repository from it, then start filling in the modules. Nothing
-here is example-specific — it is an empty, ready-to-extend skeleton.
+Clone it, or click **“Use this template”** at the top-right of the GitHub
+repository page, then start filling in the modules. Nothing here is
+example-specific — it is an empty, ready-to-extend skeleton. The
+[`use-wakuwaku-template`](.agents/skills/use-wakuwaku-template/SKILL.md) skill
+has the steps, and how to take the template's later changes.
 
 ## Why "agent friendly"
 
@@ -24,8 +26,9 @@ here is example-specific — it is an empty, ready-to-extend skeleton.
   capability-typed `Db` handles, business services, cron jobs, and (as
   `EventHandler`s) event consumers.
 - **Documented conventions.** Each crate carries module-level doc comments with
-  copy-pasteable examples, and [`AGENTS.md`](AGENTS.md) spells out the rules for
-  extending the codebase.
+  copy-pasteable examples, [`AGENTS.md`](AGENTS.md) spells out the rules for
+  extending the codebase, and the skills under [`.agents/skills/`](.agents/skills)
+  hold the procedure for each kind of task.
 - **Compile-time safety.** `sqlx` checks queries against the database, a
   read-only database handle cannot run a write query, wakuwaku's service
   builder rejects components whose dependencies were never registered, and
@@ -64,8 +67,8 @@ typescript/         # Bun workspace for frontend / TypeScript packages
 
 `bin/app-server` selects a *worker* (gRPC server, Iggy consumer, cron executor,
 REST/webhook gateway) at startup, builds shared dependencies, and hands control
-to the modules. Each module owns its slice of behaviour and talks to the others
-only through gRPC calls or Iggy events — never by reaching into their internals.
+to the modules. Each module owns its slice of behaviour. A module calls another
+only layer to layer and in one direction, and reacts to it through Iggy events.
 
 ### Frontend / TypeScript
 
@@ -86,11 +89,14 @@ it. See [`AGENTS.md`](AGENTS.md) for the conventions.
 
 ## Getting started
 
-1. Create your repo with **“Use this template”**.
-2. Rename the workspace and the `base` module to suit your project.
+1. Create your repo from the template, as the
+   [`use-wakuwaku-template`](.agents/skills/use-wakuwaku-template/SKILL.md)
+   skill describes.
+2. Rename the workspace to suit your project. Keep the `base` module's name:
+   the conventions refer to it.
 3. Add your tables/views under `migrations/`, your API under `proto/`, and your
    logic under `modules/`.
 4. For a frontend, run `bun install` then `bun run generate:proto`, and add your
    app under `typescript/`.
-5. Read [`AGENTS.md`](AGENTS.md) before adding code — it describes exactly how to
-   organise each layer.
+5. Read [`AGENTS.md`](AGENTS.md) and the matching skill before adding code — they
+   describe exactly how to organise each layer.

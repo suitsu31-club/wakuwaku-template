@@ -5,8 +5,8 @@
 //!
 //! The convention (`wakuwaku::entity`):
 //!
-//! - declare the table as an [`Entity`](wakuwaku::entity::Entity) marker type;
-//! - define a `sqlx::FromRow` struct for the row;
+//! - define the table's row as a `<Table>Entity` struct, one field per column,
+//!   and mark it as an [`Entity`](wakuwaku::entity::Entity);
 //! - model each read or write as an input struct implementing
 //!   [`Query`](wakuwaku::entity::Query) (its effect: `Read<T>` / `Write<T>`)
 //!   and [`Execute<PgSource>`](wakuwaku::entity::Execute) (how it runs on a
@@ -24,33 +24,32 @@
 //! use wakuwaku::entity::sqlx::backend::PgSource;
 //! use wakuwaku::entity::{Entity, Execute, Query, Read};
 //!
-//! /// The `base.example` table.
-//! pub struct Example;
-//! impl Entity for Example {}
-//!
-//! #[derive(Debug, Clone, sqlx::FromRow)]
-//! pub struct ExampleRow {
+//! /// A row of `base.example`.
+//! #[derive(Debug, Clone)]
+//! pub struct ExampleEntity {
 //!     pub id: uuid::Uuid,
 //!     pub name: String,
 //! }
+//!
+//! impl Entity for ExampleEntity {}
 //!
 //! pub struct FindExampleById {
 //!     pub id: uuid::Uuid,
 //! }
 //!
 //! impl Query for FindExampleById {
-//!     type Effect = Read<Example>;
+//!     type Effect = Read<ExampleEntity>;
 //! }
 //!
 //! impl Execute<PgSource> for FindExampleById {
-//!     type Output = Option<ExampleRow>;
+//!     type Output = Option<ExampleEntity>;
 //!     type Error = sqlx::Error;
 //!
 //!     #[tracing::instrument(skip_all, err)]
 //!     async fn execute(self, conn: &mut PgConnection) -> Result<Self::Output, Self::Error> {
 //!         sqlx::query_as!(
-//!             ExampleRow,
-//!             r#"SELECT id, name FROM "base"."example" WHERE id = $1"#,
+//!             ExampleEntity,
+//!             r#"SELECT "id", "name" FROM "base"."example" WHERE "id" = $1"#,
 //!             self.id
 //!         )
 //!         .fetch_optional(conn)

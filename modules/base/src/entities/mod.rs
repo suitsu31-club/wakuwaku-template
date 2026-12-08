@@ -2,7 +2,7 @@
 //!
 //! Entities are split by backing store:
 //!
-//! - [`db`] — PostgreSQL rows (`sqlx::FromRow` structs) and the queries that
+//! - [`db`] — PostgreSQL rows (`<Table>Entity` structs) and the queries that
 //!   operate on them.
 //! - [`redis`] — Redis collections and queries used for caching and ephemeral
 //!   state.
